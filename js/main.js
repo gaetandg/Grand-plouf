@@ -23,8 +23,22 @@
   }
   const fruit = k => [0, 1, 2].map(i => `<span class="lemon${i < k ? ' got' : ''}"></span>`).join('');
 
+  // Sur le site public, le navigateur peut garder une ancienne page : si une version plus récente existe,
+  // on recharge, sans jamais interrompre une partie et une seule fois par version.
+  let newer = false;
+  async function lookForUpdate() {
+    if (newer || !/\.github\.io$/.test(location.hostname)) return;
+    try {
+      const mine = document.querySelector('meta[name=version]').content;
+      const html = await (await fetch(location.pathname, { cache: 'no-store' })).text(), v = html.match(/name="version" content="(\w+)"/)?.[1];
+      if (!v || v === mine || sessionStorage.getItem('grand-plouf-maj') === v) return;
+      sessionStorage.setItem('grand-plouf-maj', v); newer = true;
+      if ((screen === 'title' && sim.state === 'play') || (screen === 'levels' && !$('confirm').open)) location.reload();
+    } catch {}
+  }
   function show(s) {
     screen = s; document.body.dataset.view = s;
+    if (newer && s !== 'play' && s !== 'result') return location.reload();
     if (s === 'levels') { shown = levels[n < 0 ? resume() : n].world; drawGrid(); }
   }
   function load(i) {
@@ -152,7 +166,7 @@
     if (e.key === 'm') $('sound').click();
     if (e.key === 'Escape') show('levels');
   });
-  document.addEventListener('visibilitychange', () => document.hidden ? audio.sleep() : audio.wake());
+  document.addEventListener('visibilitychange', () => document.hidden ? audio.sleep() : (audio.wake(), lookForUpdate()));
   addEventListener('resize', resize);
 
   const hot = window.claude?.hot;
@@ -160,7 +174,7 @@
     mute(!!save.mute); load(-1); resize();
     // Après une mise à jour de la page, on revient au niveau en cours.
     if (d && Number.isInteger(d.n) && d.n >= 0 && d.n < levels.length) load(d.n);
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); lookForUpdate();
   }
   hot?.snapshot?.(() => ({ n: screen === 'title' ? -1 : n }));
   hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

@@ -5,6 +5,7 @@ HTML, CSS et JavaScript sans dépendance ni étape de compilation. Dessins, sons
 
 - `npm start` : sert le jeu en local
 - `npm run check` : vérifie que les 3 citrons de chaque niveau sont atteignables (`node tools/check.mjs 4 7` pour certains niveaux)
+- `npm run stamp` : à lancer avant chaque mise en ligne, pour que les téléphones chargent la nouvelle version (`index.html` porte une empreinte de chaque fichier)
 - `node tools/shots.cjs dossier` : joue au format téléphone et prend des captures (demande Playwright)
 
 | Fichier | Rôle |
