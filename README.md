@@ -11,7 +11,7 @@ HTML, CSS et JavaScript sans dépendance ni étape de compilation. Dessins, sons
 | --- | --- |
 | `js/physics.js` | physique, collisions, coupe des fils |
 | `js/levels.js` | les 30 niveaux du premier monde |
-| `js/worlds.js` | les 5 mondes et les 60 autres niveaux |
+| `js/worlds.js` | les 10 mondes et les 135 autres niveaux |
 | `js/render.js` | dessin sur canvas |
 | `js/audio.js` | bruitages et musique |
 | `js/main.js` | gestes, écrans, sauvegarde locale |
@@ -20,5 +20,5 @@ HTML, CSS et JavaScript sans dépendance ni étape de compilation. Dessins, sons
 
 Les niveaux de `worlds.js` viennent de `tools/recipes.mjs` (les ingrédients de chaque niveau) :
 `node tools/generate.mjs <monde> <niveau> > dossier/<monde>-<niveau>.json` cherche une disposition jouable et y pose les citrons,
-puis `node tools/assemble.mjs dossier` réécrit la partie générée de `worlds.js`.
+puis `node tools/assemble.mjs dossier` réécrit la partie générée de `worlds.js` (un niveau absent du dossier garde sa version actuelle).
 La progression des joueurs est enregistrée par position : ajouter les nouveaux mondes à la fin.

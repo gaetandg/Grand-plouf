@@ -26,7 +26,8 @@ srv.listen(0, async () => {
   await p.waitForTimeout(200); await swipe(gx - 45, gy, gx + 45, gy); await p.waitForTimeout(200); console.log('gel 1er geste', JSON.stringify(await ice())); await p.screenshot({ path: out + '/givre.png' });
   await swipe(gx - 45, gy, gx + 45, gy); await p.waitForTimeout(100); console.log('gel 2e geste', JSON.stringify(await ice()));
   await p.waitForTimeout(400);
-  for (let w = 0; w < 5; w++) { await p.evaluate(w => Plouf.debug.load(Plouf.worlds[w].from), w); await p.tap('#menu'); await p.waitForTimeout(150); if ((await st()).screen !== 'levels') errs.push('menu ' + w); await p.screenshot({ path: `${out}/monde${w}.png` }); }
+  const worlds = await p.evaluate(() => Plouf.worlds.length);
+  for (let w = 0; w < worlds; w++) { await p.evaluate(w => Plouf.debug.load(Plouf.worlds[w].from), w); await p.tap('#menu'); await p.waitForTimeout(150); if ((await st()).screen !== 'levels') errs.push('menu ' + w); await p.screenshot({ path: `${out}/monde${w}.png` }); }
   const from = +process.argv[3] || 1, total = await p.evaluate(() => Plouf.levels.length);
   for (let i = from - 1; i < Math.min(total, +process.argv[4] || total); i++) { await p.evaluate(i => { Plouf.debug.load(i); Plouf.debug.sim.kettles.forEach((k, j) => i !== 6 && i % 2 && j === 0 && Plouf.debug.sim.toggle(0)); }, i); await p.waitForTimeout(350); await p.screenshot({ path: `${out}/n${String(i + 1).padStart(2, '0')}.png` }); }
   await p.setViewportSize({ width: 900, height: 560 }); await p.waitForTimeout(200); await p.screenshot({ path: out + '/large.png' });

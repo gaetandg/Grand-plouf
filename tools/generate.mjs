@@ -1,4 +1,4 @@
-// Fabrique un niveau : node tools/generate.mjs <monde 0-3> <niveau 0-14> [secondes] -> JSON sur la sortie standard
+// Fabrique un niveau : node tools/generate.mjs <monde 0-8> <niveau 0-14> [secondes] -> JSON sur la sortie standard
 import '../js/physics.js'; import recipes from './recipes.mjs';
 import { play, randomActs, placeLemons, rnd, setSeed } from './solve.mjs';
 const [w, n, secs = 25] = process.argv.slice(2).map(Number), W = recipes[w], [name, q, hint] = W.levels[n], { Sim } = globalThis.Plouf;
@@ -18,9 +18,9 @@ function draft() {
   });
   if (q.m && L.ropes[0][3][0] < 40) return null;
   const st = new Sim(L.cup ? L : { ...L, cup: [200, 900] }, false).hero; if (st.x < 45 || st.x > 355 || st.y > 300) return null;
-  o.push([st.x, st.y, 45]);
-  L.cup = q.c ? [200, rr(585, 625), [rr(70, 120), rr(8, 12) / 2]] : [rr(65, 325), rr(545, 625)]; o.push([L.cup[0], L.cup[1] + 25, 56]);
-  const put = (key, k, f) => { if (k) L[key] = many(k, () => { const [v, c] = f(); o.push(...c); return v; }); };
+  let group = 0; o.push([st.x, st.y, 45, group++]);
+  L.cup = q.c ? [200, rr(585, 625), [rr(70, 120), rr(8, 12) / 2]] : [rr(65, 325), rr(545, 625)]; o.push([L.cup[0], L.cup[1] + 25, 56, group++]);
+  const put = (key, k, f) => { if (k) L[key] = many(k, () => { const [v, c] = f(); o.push(...c.map(d => [...d, group])); group++; return v; }); };
   const seg = (len, slope) => { const x = rr(75, 325), y = rr(340, 500), s = rnd() < .5 ? -1 : 1, dy = s * rr(...slope); return [[x - len / 2, Math.round(y - dy / 2), x + len / 2, Math.round(y + dy / 2)], [[x - len / 4, y - dy / 4, len / 4 + 10], [x + len / 4, y + dy / 4, len / 4 + 10]]]; };
   put('kettles', q.kettles, () => rnd() < .25 ? (x => [[x, 604, -90, 400, 0], [[x - 15, 640, 45]]])(rr(90, 320)) : (l => { const y = rr(215, 480); return [[l ? 72 : 328, y, l ? 0 : 180, 250, 0], [[l ? 38 : 362, y + 10, 42], [l ? 72 : 328, y, 18]]]; })(rnd() < .5));
   put('shelves', q.shelves, () => seg(rr(50, 75) * 2, [24, 70]));
@@ -30,16 +30,23 @@ function draft() {
   put('chilis', q.chilis, () => { const x = rr(45, 355), y = rr(310, 500); return [[x, y], [[x, y, 26]]]; });
   put('moons', q.moons, () => { const x = rr(60, 340), y = rr(320, 480); return [[x, y, rr(100, 140), rr(900, 1500)], [[x, y, 48]]]; });
   put('candles', q.candles, () => { const x = rr(50, 350), y = rr(330, 540); return [[x, y], [[x, y + 14, 36]]]; });
-  // Rien ne sort de l'écran ni ne se chevauche (les ronds d'un même objet se touchent, d'où la tolérance).
-  const own = []; let id = 0, last = null;
+  put('clouds', q.clouds, () => { const r = rr(40, 54), x = rr(60, 340), y = rr(310, 490), d = q.drift ? Math.min(rr(35, 80), x - 30, 370 - x) : 0; return [d > 20 ? [x, y, r, [d, rr(7, 11) / 2]] : [x, y, r], [[x, y, r - 4], [x - d * .6, y, r - 8], [x + d * .6, y, r - 8]]]; });
+  put('hands', q.hands, () => { const l = rr(46, 66), x = rr(l + 12, 388 - l), y = rr(330, 480); return [[x, y, l, (rnd() < .5 ? -1 : 1) * rr(5, 10) / 2, rr(0, 6)], [[x, y, l + 4]]]; });
+  put('caramels', q.caramels, () => { const x = rr(45, 355), y = rr(300, 480); return [[x, y], [[x, y, 32]]]; });
+  put('hats', q.hats, () => { let a; do a = [rr(45, 355), rr(330, 510), rr(45, 355), rr(240, 480)]; while (Math.hypot(a[0] - a[2], a[1] - a[3]) < 130); return [a, [[a[0], a[1], 36], [a[2], a[3], 36]]]; });
+  if (q.winds) {
+    L.winds = many(q.winds, () => [rr(330, 500), rr(80, 120), rr(8, 14) * 100, rr(6, 10) / 2]).sort((a, b) => a[0] - b[0]);
+    if (L.winds.some((v, i) => i && v[0] - L.winds[i - 1][0] < (v[1] + L.winds[i - 1][1]) / 2 + 12)) return null;
+  }
+  // Deux objets différents ne se chevauchent pas.
   for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
     const d = Math.hypot(o[i][0] - o[j][0], o[i][1] - o[j][1]);
-    if (d < o[i][2] + o[j][2] - 4 && !(j - i <= 2 && i > 1 && o[i][2] === o[j][2] && ![36, 26, 48].includes(o[i][2])) && !(j - i === 1 && o[j][2] === 18)) return null;
+    if (o[i][3] !== o[j][3] && d < o[i][2] + o[j][2] - 4) return null;
   }
   return L;
 }
 
-const wants = Object.keys(q).filter(k => /bugs|chilis|shelves|moons|kettles|spoons|sugars/.test(k)).map(k => ({ shelves: 'shelf' })[k] || k.slice(0, -1));
+const wants = Object.keys(q).filter(k => /clouds|winds|hands|caramels|hats|bugs|chilis|shelves|moons|kettles|spoons|sugars/.test(k)).map(k => ({ shelves: 'shelf' })[k] || k.slice(0, -1));
 const end = Date.now() + secs * 1000, pool = [];
 while (Date.now() < end * .65 + (end - secs * 1000) * .35) {
   const L = draft(); if (!L) continue;
