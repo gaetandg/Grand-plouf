@@ -8,6 +8,11 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
     jardin: { wall: '#1f7f56', wall2: '#33a06a', deep: '#0f4a35', night: '#0b3b2a', shadow: '8,52,36', mark: '#c9f5c4', glaze: '#1f7f56', tea: '#a9c93a', teaDark: '#6f9420' },
     epices: { wall: '#b4541f', wall2: '#d9792b', deep: '#74290f', night: '#5a1d0d', shadow: '84,28,8', mark: '#ffe2a8', glaze: '#c25a1c', tea: '#c98a4b', teaDark: '#8d5324' },
     glace: { wall: '#17839b', wall2: '#35abbd', deep: '#0b5468', night: '#0a4252', shadow: '6,62,80', mark: '#e2fbff', glaze: '#1690a8', tea: '#ffb070', teaDark: '#e07f3a' },
+    nuages: { wall: '#7d5bb5', wall2: '#c08ad0', deep: '#4a3285', night: '#38256b', shadow: '48,28,96', mark: '#ffe6f4', glaze: '#8a5cc0', tea: '#f2b8c6', teaDark: '#cf7f9a' },
+    dunes: { wall: '#a8721a', wall2: '#d3a03c', deep: '#66410a', night: '#4d3008', shadow: '70,42,4', mark: '#fff0bd', glaze: '#a86c10', tea: '#8fb04a', teaDark: '#5e7a28' },
+    horloge: { wall: '#4d5c70', wall2: '#71839a', deep: '#2b3648', night: '#202a3a', shadow: '22,30,46', mark: '#ffe2a0', glaze: '#4d5c70', tea: '#d08a3a', teaDark: '#96591a' },
+    confiserie: { wall: '#bd3f7c', wall2: '#e2699f', deep: '#7c1c4c', night: '#5f1238', shadow: '88,14,52', mark: '#ffe0ee', glaze: '#c23f80', tea: '#e8a04a', teaDark: '#b06a1e' },
+    cabaret: { wall: '#2f3138', wall2: '#4a4d58', deep: '#17181d', night: '#101115', shadow: '8,8,12', mark: '#f3d489', glaze: '#8f1d3a', tea: '#d4a83a', teaDark: '#967018' },
     lune: { wall: '#2a2163', wall2: '#46368c', deep: '#150f3d', night: '#120c38', shadow: '10,6,36', mark: '#d9ccff', glaze: '#5a45b8', tea: '#8b7bff', teaDark: '#4f3fc4' },
   };
   Object.assign(C, { shadow: '14,42,112', mark: '#cfe0ff', glaze: '#2456c4', tea: C.red, teaDark: C.redDark });
@@ -74,6 +79,44 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       }
     },
   };
+
+  Object.assign(TILE, {
+    // Ciel de l'aube : petits nuages ronds et oiseaux.
+    nuages(i, j) {
+      const k = (i * 5 + j * 3) % 4; g.lineCap = 'round';
+      if (k === 1) { g.globalAlpha = .4; for (const [x, y] of [[-14, -8], [10, 6]]) { g.beginPath(); g.moveTo(x - 9, y - 4); g.quadraticCurveTo(x - 3, y - 8, x, y); g.quadraticCurveTo(x + 3, y - 8, x + 9, y - 4); path(null, C.mark, 2.4); } return; }
+      g.globalAlpha = k === 3 ? .12 : .22; g.translate((k - 1) * 8, (k - 2) * 9); g.scale(1 + k * .12, 1 + k * .12);
+      g.beginPath(); g.moveTo(-32, 14); g.arc(-24, 4, 12, Math.PI * .7, Math.PI * 1.6); g.arc(-3, -6, 18, Math.PI * 1.1, Math.PI * 1.9); g.arc(22, 4, 12, Math.PI * 1.4, Math.PI * .4); g.closePath(); path(C.mark);
+    },
+    // Dunes qui se suivent, quelques étoiles à huit branches.
+    dunes(i, j) {
+      for (const [y, a] of [[-30, .16], [4, .24], [36, .3]]) { g.globalAlpha = a; g.beginPath(); g.moveTo(-50, y); g.bezierCurveTo(-25, y - 17, 25, y + 17, 50, y); path(null, C.deep, 7); g.globalAlpha = a * .8; g.beginPath(); g.moveTo(-50, y - 6); g.bezierCurveTo(-25, y - 23, 25, y + 11, 50, y - 6); path(null, C.mark, 2.5); }
+      if ((i * 3 + j) % 3) return;
+      g.globalAlpha = .3; g.translate(12, -14); for (const r of [0, Math.PI / 4]) { g.save(); g.rotate(r); g.beginPath(); g.rect(-9, -9, 18, 18); path(C.mark); g.restore(); } disc(0, 0, 5, C.wall);
+    },
+    // Rouages de laiton.
+    horloge(i, j) {
+      const big = (i + j) % 2 === 0, r = big ? 36 : 22, n = big ? 12 : 8; g.rotate((i + j) % 3 * .2);
+      g.globalAlpha = big ? .2 : .28; g.beginPath();
+      for (let k = 0; k < n; k++) { const a = k * TAU / n, d = TAU / n; g.arc(0, 0, r, a, a + d * .5); g.arc(0, 0, r + 8, a + d * .6, a + d * .9); }
+      g.closePath(); g.moveTo(r * .62, 0); g.arc(0, 0, r * .62, 0, TAU, true); path(big ? C.mark : C.deep);
+      for (let k = 0; k < 4; k++) { g.rotate(TAU / 4); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r * .66); path(null, big ? C.mark : C.deep, 5); } disc(0, 0, r * .2, big ? C.mark : C.deep);
+    },
+    // Sucettes et bonbons emballés.
+    confiserie(i, j) {
+      g.globalAlpha = .26; g.lineCap = 'round'; g.rotate(((i * 3 + j * 5) % 5 - 2) * .22);
+      if ((i + j) % 2) { g.beginPath(); g.moveTo(0, 10); g.lineTo(0, 44); path(null, C.mark, 5); disc(0, -12, 24, C.mark); g.globalAlpha = .7; g.beginPath(); for (let a = 0; a < 15; a += .3) g.lineTo(Math.cos(a) * a * 1.35, -12 + Math.sin(a) * a * 1.35); path(null, C.wall, 4); return; }
+      for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 14, 0); g.lineTo(q * 33, -13); g.lineTo(q * 28, 0); g.lineTo(q * 33, 13); g.closePath(); path(C.mark); }
+      disc(0, 0, 17, C.mark); g.globalAlpha = .5; for (const x of [-7, 2, 11]) { g.beginPath(); g.moveTo(x + 3, -11); g.quadraticCurveTo(x - 5, 0, x - 3, 11); path(null, C.wall, 3.5); }
+    },
+    // Losanges d'arlequin et étoiles dorées.
+    cabaret(i, j) {
+      g.globalAlpha = .42; g.beginPath(); g.moveTo(0, -50); g.lineTo(50, 0); g.lineTo(0, 50); g.lineTo(-50, 0); g.closePath(); path(C.deep);
+      g.globalAlpha = .28; g.beginPath(); g.moveTo(0, -42); g.lineTo(42, 0); g.lineTo(0, 42); g.lineTo(-42, 0); g.closePath(); path(null, C.mark, 1.8);
+      g.globalAlpha = .34; const s = (i * 2 + j * 3) % 3 ? 9 : 17; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * TAU / 10, r = k % 2 ? s * .45 : s; g.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } g.closePath(); path(C.mark);
+      for (const [x, y] of [[-50, -50], [50, -50], [-50, 50], [50, 50]]) disc(x, y, 4, C.mark);
+    },
+  });
 
   // Mur du monde, dessiné une seule fois par taille d'écran.
   function buildWall(dpr) {
@@ -279,6 +322,68 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
     for (const q of [-1, 1]) { g.beginPath(); g.arc(m.x + q * 6, m.y, 3, .2, Math.PI - .2); path(null, '#8a6a2a', 1.8); } g.beginPath(); g.arc(m.x, m.y + 6, 3, .3, Math.PI - .3); path(null, '#8a6a2a', 1.6);
   }
 
+  // Nuage : le fond passe derrière Théodule, un voile passe devant.
+  function cloud(c, front) {
+    const r = c.r, shape = k => { g.beginPath(); for (const [x, y, q] of [[-.62, .12, .42], [-.2, -.24, .52], [.32, -.16, .46], [.68, .16, .36], [.1, .22, .5], [-.3, .25, .42]]) { g.moveTo(x * r + q * r + k, y * r); g.arc(x * r, y * r, q * r + k, 0, TAU); } };
+    if (!front && c.mv) { g.setLineDash([2, 9]); g.lineCap = 'round'; g.beginPath(); g.moveTo(c.x0 - c.mv[0], c.y); g.lineTo(c.x0 + c.mv[0], c.y); path(null, 'rgba(255,255,255,.6)', 4); g.setLineDash([]); }
+    g.save(); g.translate(c.x, c.y);
+    if (front) { g.globalAlpha = .5; shape(-3); path('#fff'); }
+    else { g.save(); g.translate(0, 6); shape(0); path(sh(.3)); g.restore(); shape(0); path('#eadcf6'); g.translate(-2, -4); shape(-4); path('#fff'); }
+    g.restore();
+  }
+
+  // Bande de vent : les traits filent dans le sens du souffle, les flèches grandissent avec sa force.
+  function wind(w, t) {
+    const y0 = w.y - w.h / 2, f = w.now, a = Math.abs(f), dir = Math.sign(f) || 1;
+    g.fillStyle = `rgba(255,255,255,${.07 + a * .1})`; g.fillRect(0, y0, 400, w.h);
+    g.lineCap = 'round'; g.setLineDash([2, 10]); for (const y of [y0, y0 + w.h]) { g.beginPath(); g.moveTo(4, y); g.lineTo(396, y); path(null, 'rgba(255,255,255,.55)', 2.5); } g.setLineDash([]);
+    const go = still.matches ? 0 : -Math.cos(t * TAU / w.period) * w.period * 45;
+    g.save(); g.beginPath(); g.rect(0, y0, 400, w.h); g.clip();
+    for (let i = 0; i < 12; i++) {
+      const x = (((i * 137 + go * (1 + i % 3 * .25)) % 480) + 480) % 480 - 40, y = y0 + 10 + (i * 53) % (w.h - 20), l = 12 + 34 * a;
+      g.beginPath(); g.moveTo(x - dir * l, y); g.quadraticCurveTo(x - dir * l / 2, y - 4, x, y); path(null, `rgba(255,255,255,${.12 + a * .5})`, 3);
+    }
+    g.restore();
+    for (const x of [24, 376]) { const s = 5 + a * 9; g.beginPath(); g.moveTo(x - dir * s * .6, w.y - s); g.lineTo(x + dir * s * .6, w.y); g.lineTo(x - dir * s * .6, w.y + s); g.lineJoin = 'round'; path(null, C.night, 9); path(null, C.white, 5); }
+  }
+
+  function dial(a) {
+    disc(a.x1, a.y1 + 5, a.len + 8, sh(.35)); disc(a.x1, a.y1, a.len + 8, 'rgba(255,250,236,.26)', '#e0b354', 4);
+    for (let i = 0; i < 12; i++) { const q = i * TAU / 12, r = a.len + 1, k = i % 3 ? 5 : 11; g.beginPath(); g.moveTo(a.x1 + Math.cos(q) * r, a.y1 + Math.sin(q) * r); g.lineTo(a.x1 + Math.cos(q) * (r - k), a.y1 + Math.sin(q) * (r - k)); g.lineCap = 'butt'; path(null, C.white, i % 3 ? 2 : 4); }
+    // Sens de rotation.
+    const s = Math.sign(a.w), r = a.len * .55, q = s * 1.1; g.lineCap = 'round'; g.beginPath(); g.arc(a.x1, a.y1, r, 0, q, s < 0); path(null, 'rgba(255,255,255,.6)', 3);
+    g.save(); g.translate(a.x1 + Math.cos(q) * r, a.y1 + Math.sin(q) * r); g.rotate(q + s * Math.PI / 2); g.beginPath(); g.moveTo(-3, -6); g.lineTo(6, 0); g.lineTo(-3, 6); g.closePath(); path('rgba(255,255,255,.8)'); g.restore();
+  }
+  function hand(a) {
+    g.save(); g.translate(a.x1, a.y1); g.rotate(Math.atan2(a.y2 - a.y1, a.x2 - a.x1)); const L = a.len;
+    const shape = () => { g.beginPath(); g.moveTo(-10, -4); g.lineTo(L * .55, -5); g.lineTo(L * .68, -10); g.lineTo(L + 6, 0); g.lineTo(L * .68, 10); g.lineTo(L * .55, 5); g.lineTo(-10, 4); g.closePath(); };
+    g.lineJoin = 'round'; g.save(); g.translate(1, 4); shape(); path(sh(.45)); g.restore(); shape(); path('#f0c050', '#5f3d08', 2.4); g.beginPath(); g.moveTo(4, -1.5); g.lineTo(L * .6, -2); path(null, '#fff2c0', 2);
+    g.restore(); disc(a.x1, a.y1, 8, '#f0c050', '#5f3d08', 2.4); disc(a.x1, a.y1, 2.6, C.red);
+  }
+
+  function caramel(c, t) {
+    g.save(); g.translate(c.x, c.y);
+    if (c.spent && !c.held) { g.globalAlpha = .35; g.scale(.7, .7); }
+    const w = c.held && !still.matches ? Math.sin(t * 7) * 1.5 : 0;
+    const blob = k => { g.beginPath(); for (let i = 0; i <= 14; i++) { const a = i * TAU / 14, r = (i % 2 ? 24 : 29 + w) + k; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
+    g.lineJoin = 'round'; g.save(); g.translate(0, 5); blob(0); path(sh(.4), sh(.4), 6); g.restore();
+    blob(-2); path('#c9761c', '#c9761c', 8); blob(-6); path('#e8a03a', '#e8a03a', 6); g.beginPath(); g.arc(-3, -3, 17, 3.5, 4.9); path(null, '#ffe3a4', 5); disc(12, 9, 3, '#ffe3a4');
+    g.restore();
+    if (c.held) { const p = still.matches ? .4 : t * .9 % 1; disc(c.x, c.y, 34 + p * 24, null, `rgba(255,255,255,${1 - p})`, 4); }
+  }
+
+  // Chapeau : ouverture en haut, ruban de la couleur de sa paire. Il s'éveille quand Théodule est libre.
+  const RIBBON = ['#e2374b', '#ffd42e'];
+  function hat(x, y, i, p, t, awake) {
+    g.save(); g.translate(x, y); if (p.spent) g.globalAlpha = .3;
+    if (!p.spent) { disc(0, 0, 34, awake ? 'rgba(255,226,140,.3)' : 'rgba(255,226,140,.12)'); if (awake) for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + (still.matches ? 0 : t * 1.6), r = 31; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.beginPath(); for (let n = 0; n < 8; n++) { const q = n * TAU / 8, d = n % 2 ? 2 : 6; g.lineTo(Math.cos(q) * d, Math.sin(q) * d); } g.closePath(); path('#ffe9a8'); g.restore(); } }
+    oval(0, 27, 18, 4, sh(.5));
+    g.beginPath(); g.moveTo(-20, -11); g.lineTo(-15, 24); g.quadraticCurveTo(0, 30, 15, 24); g.lineTo(20, -11); g.closePath(); path('#22242c', '#f4eee0', 2);
+    g.beginPath(); g.moveTo(-19.500, -7); g.quadraticCurveTo(0, 1, 19.500, -7); g.lineTo(18, 3); g.quadraticCurveTo(0, 11, -18, 3); g.closePath(); path(RIBBON[i % 2]);
+    oval(0, -12, 30, 8, '#22242c', '#f4eee0', 2); oval(0, -12, 18, 4.5, awake && !p.spent ? '#7b4fd0' : '#0b0b10');
+    g.restore();
+  }
+
   function burst(x, y, n, cols, sp = 160, up = 0, size = 4) {
     if (still.matches) n = Math.ceil(n / 5);
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.3 + Math.random() * .7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, r: size * (.5 + Math.random() * .8), c: cols[i % cols.length], life: 1 }); }
@@ -301,6 +406,8 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       g.setTransform(d, 0, 0, d, 0, 0); g.drawImage(wall, 0, 0, W, H);
       g.translate(ox, oy); g.scale(S, S);
       const h = sim.hero, won = sim.state === 'won', c = sim.cup;
+      const awake = sim.ropes.every(r => r.cut);
+      sim.winds.forEach(w => wind(w, sim.t)); sim.hands.forEach(dial);
       sim.kettles.forEach(k => kettle(k, t, opt.kettleHint && !k.on));
       sim.ropes.forEach(knob);
       cupBack(c);
@@ -310,7 +417,9 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       }
       sim.segs.forEach(s => s.type === 'sugar' ? sugar(s, t) : s.type === 'spoon' ? spoon(s, t) : ice(s));
       sim.moons.forEach(m => moon(m, t)); sim.bugs.forEach(b => bug(b, t)); sim.chilis.forEach((p, i) => chili(p, t, i));
-      sim.candles.forEach((q, i) => candle(q, t, i));
+      sim.clouds.forEach(q => cloud(q)); sim.caramels.forEach(q => caramel(q, t));
+      sim.hats.forEach((p, i) => { hat(p.x1, p.y1, i, p, t, awake); hat(p.x2, p.y2, i, p, t, awake); });
+      sim.hands.forEach(hand); sim.candles.forEach((q, i) => candle(q, t, i));
       sim.lemons.forEach((l, i) => l.got || lemon(l, t, i));
       if (won) {
         // Théodule barbote : tête hors de l'eau, tranquille.
@@ -324,6 +433,7 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         const free = sim.ropes.every(r => r.cut), dist = Math.hypot(h.x - c.x, h.y - c.y);
         if (sim.state !== 'burnt' || opt.since < .25) hero(h, sim.state !== 'play' ? 'sad' : free && dist < 170 ? 'happy' : free || Math.hypot(h.vx, h.vy) > 420 ? 'scared' : 'calm', t);
       }
+      sim.clouds.forEach(q => cloud(q, true));
       parts = parts.filter(p => (p.life -= dt * 1.5) > 0);
       for (const p of parts) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; disc(p.x, p.y, p.r * Math.min(1, p.life * 2), p.c); }
       if (opt.finger) {

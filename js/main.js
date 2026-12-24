@@ -43,11 +43,12 @@
     const w = worlds[shown], open = openIn(w), sum = (a, b) => { let k = 0; for (let i = a; i < b; i++) k += save.best[i] || 0; return k; };
     dress(w);
     $('worlds').innerHTML = worlds.map((v, i) => `<button data-w="${i}" aria-pressed="${i === shown}" aria-label="${v.name}" style="--c:${view.THEMES[v.id].wall || '#2456c4'}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.icon}</svg></button>`).join('');
-    $('world-name').textContent = w.name; $('world-note').textContent = `${w.note} ${sum(w.from, w.to)} citrons sur ${(w.to - w.from) * 3}.`;
+    $('world-name').textContent = w.name; $('world-note').textContent = `${w.note} ${sum(w.from, w.to)}\u00a0citrons sur\u00a0${(w.to - w.from) * 3}.`;
     $('grid').innerHTML = levels.slice(w.from, w.to).map((l, k) => {
       const i = w.from + k, off = !isWon(i) && i !== open;
       return `<li><button data-i="${i}"${off ? ' disabled' : ''} aria-label="Niveau ${l.num}, ${l.name}${off ? ', verrouillé' : isWon(i) ? `, ${save.best[i]} citrons sur 3` : ''}"><b>${l.num}</b><span>${l.name}</span><i>${fruit(save.best[i] || 0)}</i></button></li>`;
     }).join('');
+    $('reset').hidden = !save.best.some(Number.isInteger);
     $('total').textContent = `${sum(0, levels.length)} citrons sur ${levels.length * 3}`;
   }
   function finish() {
@@ -71,6 +72,10 @@
     if (e.type === 'crack') { audio.play('crack'); burst(e.x, e.y, 14, ['#e9fcff', '#8fe6f7'], 140, 0, 4); navigator.vibrate?.(8); $('hint').className = 'off'; }
     if (e.type === 'freeze') audio.play('freeze');
     if (e.type === 'chili') { audio.play('chili'); burst(e.x, e.y, 18, ['#ff8a1f', '#ffe680', '#f03a2e'], 180, 0, 5); }
+    if (e.type === 'cloud') { audio.play('cloud'); burst(e.x, e.y, 9, ['#fff', '#eadcf6'], 90, 0, 6); }
+    if (e.type === 'stick') { audio.play('stick'); burst(e.x, e.y, 8, ['#e8a03a', '#ffe3a4'], 110, 0, 4); }
+    if (e.type === 'free') { audio.play('free'); burst(e.x, e.y, 12, ['#e8a03a', '#c9761c', '#ffe3a4'], 150, 0, 4); navigator.vibrate?.(12); $('hint').className = 'off'; }
+    if (e.type === 'hat') { audio.play('hat'); burst(e.x, e.y, 14, ['#ffe9a8', '#7b4fd0', '#fff'], 150, 40, 4); burst(e.x2, e.y2, 18, ['#ffe9a8', '#7b4fd0', '#fff'], 190, 90, 4); }
     if (e.type === 'kettle') { audio.play('kettle', e.on); $('hint').className = 'off'; }
     if (e.type === 'won') { audio.play('won'); burst(sim.cup.x, sim.cup.y, 34, [C.tea, C.tea, C.teaDark, C.white], 210, 190, 5.5); navigator.vibrate?.(35); }
     if (e.type === 'burnt') { audio.play('burnt'); burst(e.x, e.y, 24, ['#ff8a1f', '#5b6480', '#ffe680', '#2b3557'], 130, 60, 5); }
@@ -98,7 +103,7 @@
     view.resize(cv, innerWidth, innerHeight, top);
   }
 
-  // Gestes : glisser coupe les fils, toucher une bouilloire l'actionne. Plusieurs doigts à la fois.
+  // Gestes : glisser coupe les fils, toucher une bouilloire l'actionne, toucher un caramel libère Théodule. Plusieurs doigts à la fois.
   const fingers = new Map();
   cv.addEventListener('pointerdown', e => {
     audio.unlock();
@@ -117,6 +122,7 @@
   const lift = e => {
     const f = fingers.get(e.pointerId); fingers.delete(e.pointerId);
     if (!f || e.type === 'pointercancel' || f.moved > 14 || screen !== 'play' || sim.state !== 'play') return;
+    if (sim.stuck && Math.hypot(sim.stuck.x - f.p.x, sim.stuck.y - f.p.y) < 56) return sim.free();
     const i = sim.kettles.findIndex(k => Math.hypot(k.hx - f.p.x, k.hy - f.p.y) < 46);
     if (i >= 0) sim.toggle(i);
   };
@@ -126,6 +132,13 @@
   click('play', () => { if (sim.state === 'play') sim.cut(0, 5); });
   click('levels-open', () => show('levels'));
   click('menu', () => show('levels'));
+  // Remise à zéro : efface niveaux et citrons, garde le réglage du son.
+  click('reset', () => $('confirm').showModal());
+  click('reset-no', () => $('confirm').close());
+  click('reset-yes', () => {
+    save = { best: [], mute: save.mute }; $('confirm').close();
+    load(-1); store(); show('levels'); $('levels').scrollTop = 0; $('worlds').children[0].focus({ preventScroll: true });
+  });
   click('retry', () => load(n));
   click('again', () => load(n));
   click('next', () => n + 1 < levels.length ? load(n + 1) : show('levels'));
@@ -134,6 +147,7 @@
   $('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audio.unlock(); load(+b.dataset.i); } });
   $('worlds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audio.unlock(); shown = +b.dataset.w; drawGrid(); $('worlds').children[shown].focus({ preventScroll: true }); } });
   addEventListener('keydown', e => {
+    if ($('confirm').open) return;
     if (e.key === 'r' && (screen === 'play' || screen === 'result')) load(n);
     if (e.key === 'm') $('sound').click();
     if (e.key === 'Escape') show('levels');

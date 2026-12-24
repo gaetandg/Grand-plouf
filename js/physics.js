@@ -60,6 +60,14 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       this.bugs = (level.bugs || []).map(([x, y, mv]) => ({ x0: x, y0: y, x, y, x1: x, y1: y, x2: x, y2: y, mv, r: 18, e: .9, type: 'bug', squash: 0 }));
       this.chilis = (level.chilis || []).map(([x, y]) => ({ x, y, got: false }));
       this.moons = (level.moons || []).map(([x, y, reach, pull]) => ({ x, y, x1: x, y1: y, x2: x, y2: y, reach, pull, r: 21, e: .5, type: 'moon' }));
+      // Nuages : ils freinent et emportent. Vents : bandes horizontales dont le souffle s'inverse. Aiguilles : elles tournent autour de (x1, y1).
+      this.clouds = (level.clouds || []).map(([x, y, r, mv]) => ({ x0: x, x, y, r, mv, vx: 0, in: false }));
+      this.winds = (level.winds || []).map(([y, h, force, period]) => ({ y, h, force, period, now: 0 }));
+      this.hands = (level.hands || []).map(([x, y, len, period, a0]) => ({ x1: x, y1: y, x2: x, y2: y, len, a0, w: 2 * Math.PI / period, r: 6, e: .8, type: 'hand', squash: 0 }));
+      // Caramels : ils retiennent Théodule jusqu'à ce qu'on les touche. Chapeaux : une paire sert une seule fois.
+      this.caramels = (level.caramels || []).map(([x, y]) => ({ x, y, held: false, spent: false }));
+      this.stuck = null;
+      this.hats = (level.hats || []).map(([x1, y1, x2, y2]) => ({ x1, y1, x2, y2, spent: false }));
       this.g = G * (level.g || 1);
       this.used = new Set(); // objets qui ont servi, pour l'outil de vérification
       const [cx, cy, mv] = level.cup;
@@ -113,7 +121,21 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       if (this.cup.mv) this.cup.x = this.cup.x0 + this.cup.mv[0] * wave(this.cup.mv);
 
       for (const b of this.bugs) { b.x = b.x1 = b.x2 = b.x0 + b.mv[0] * wave(b.mv); b.y = b.y1 = b.y2 = b.y0 + b.mv[1] * wave(b.mv); }
+      for (const c of this.clouds) if (c.mv) { c.x = c.x0 + c.mv[0] * wave(c.mv); c.vx = c.mv[0] * 2 * Math.PI / c.mv[1] * Math.cos(this.t * 2 * Math.PI / c.mv[1]); }
+      for (const a of this.hands) { const q = a.a0 + a.w * this.t; a.x2 = a.x1 + Math.cos(q) * a.len; a.y2 = a.y1 + Math.sin(q) * a.len; }
       h.vy += this.g * DT;
+      for (const w of this.winds) {
+        w.now = Math.sin(this.t * 2 * Math.PI / w.period);
+        if (Math.abs(h.y - w.y) < w.h / 2) { h.vx += w.force * w.now * DT; this.used.add('wind'); }
+      }
+      for (const c of this.clouds) {
+        const inside = hyp(c.x - h.x, (c.y - h.y) * 1.3) < c.r + 8;
+        if (inside) {
+          h.vx = c.vx + (h.vx - c.vx) * .93; h.vy *= .93; this.used.add('cloud');
+          if (!c.in && !this.settling) this.events.push({ type: 'cloud', x: h.x, y: h.y });
+        }
+        c.in = inside;
+      }
       for (const m of this.moons) {
         const dx = m.x - h.x, dy = m.y - h.y, d = hyp(dx, dy) || 1;
         if (d < m.reach) { const f = m.pull * (1 - d / m.reach) * DT / d; h.vx += dx * f; h.vy += dy * f; if (d < m.reach * .75) this.used.add('moon'); }
@@ -140,9 +162,15 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       }
       for (const s of this.segs) if (!s.gone) this.collide(s);
       for (const b of this.bugs) this.collide(b);
+      for (const a of this.hands) this.collide(a);
       for (const m of this.moons) this.collide(m);
       const c = this.cup;
       for (const q of [-1, 1]) this.collide({ x1: c.x + q * 41, y1: c.y, x2: c.x + q * 27, y2: c.y + 46, r: 3, e: .35, type: 'cup' });
+      if (this.stuck) {
+        // Un fil bien tendu arrache Théodule au caramel, sinon il reste collé.
+        const s = this.stuck;
+        if (hyp(h.x - s.hx, h.y - s.hy) > 5) this.free(); else { h.x = s.hx; h.y = s.hy; h.vx = h.vy = h.spin = 0; }
+      }
     }
 
     collide(s) {
@@ -150,7 +178,9 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       const u = Math.max(0, Math.min(1, ((h.x - s.x1) * ex + (h.y - s.y1) * ey) / (ex * ex + ey * ey || 1)));
       const dx = h.x - s.x1 - ex * u, dy = h.y - s.y1 - ey * u, d = hyp(dx, dy) || 1e-6, min = s.r + h.r - 3;
       if (d >= min) return;
-      const nx = dx / d, ny = dy / d, v = h.vx * nx + h.vy * ny;
+      const nx = dx / d, ny = dy / d;
+      // Vitesse de la surface au point de contact, pour les aiguilles qui tournent.
+      const surf = s.w ? s.w * u * (ex * ny - ey * nx) : 0, v = h.vx * nx + h.vy * ny - surf;
       h.x += nx * (min - d); h.y += ny * (min - d);
       if (v < 0) {
         const e = -v > 60 ? s.e : 0;
@@ -180,6 +210,19 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
           p.got = true; h.vy = -640 * Math.sqrt(this.g / G); h.vx *= .7; h.boost = .7; this.used.add('chili'); this.events.push({ type: 'chili', x: p.x, y: p.y });
         }
         if (h.boost > 0) h.boost -= DT;
+        for (const c of this.caramels) if (!c.spent && !this.stuck && near(c, 32)) {
+          c.held = c.spent = true; c.hx = h.x; c.hy = h.y; h.vx = h.vy = h.spin = 0; this.stuck = c;
+          this.used.add('caramel'); this.events.push({ type: 'stick', x: c.x, y: c.y });
+        }
+        // Un chapeau n'avale Théodule qu'une fois tous ses fils coupés.
+        if (this.ropes.every(r => r.cut)) for (const p of this.hats) if (!p.spent) {
+          const a = near({ x: p.x1, y: p.y1 }, 32), b = !a && near({ x: p.x2, y: p.y2 }, 32);
+          if (!a && !b) continue;
+          const from = [h.x, h.y]; p.spent = true;
+          h.x = a ? p.x2 : p.x1; h.y = (a ? p.y2 : p.y1) - 12; h.vx *= .8; h.vy = -Math.max(280, Math.min(460, hyp(h.vx, h.vy) * .8));
+          this.strands = this.strands.filter(s => !s.held);
+          this.used.add('hat'); this.events.push({ type: 'hat', x: from[0], y: from[1], x2: h.x, y2: h.y }); break;
+        }
         for (const r of this.ropes) if (r.ice && !r.frozen && !r.cut && this.t - r.crack > FREEZE) { r.frozen = true; this.events.push({ type: 'freeze' }); }
         if (this.candles.some(f => near(f, 29))) this.end('burnt');
         else if (h.y > c.y + 4 && h.y < c.y + 44 && Math.abs(h.x - c.x) < 34) this.end('won');
@@ -223,6 +266,12 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         for (let k = 0; k < r.pts.length - 1; k++) if (crosses(a, b, r.pts[k], r.pts[k + 1])) { this.cut(i, k); n++; break; }
       });
       return n;
+    }
+
+    // Décolle Théodule du caramel qui le retient.
+    free() {
+      const c = this.stuck; if (!c) return;
+      c.held = false; this.stuck = null; this.events.push({ type: 'free', x: c.x, y: c.y });
     }
 
     toggle(i) {

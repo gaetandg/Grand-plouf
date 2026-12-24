@@ -47,10 +47,10 @@ button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; }
 #levels { position: fixed; inset: 0; z-index: 2; overflow-y: auto; padding: calc(var(--top) + 64px) 16px calc(var(--bottom) + 24px); background: color-mix(in srgb, var(--deep) 88%, transparent); text-align: center; }
 #levels h2 { font-size: 36px; }
 #total { margin: 6px 0 16px; }
-#worlds { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-#worlds button { width: 58px; height: 58px; padding: 0; border-radius: 50%; border: 4px solid var(--white); background: var(--c); color: #fff; opacity: .8; }
+#worlds { display: grid; grid-template-columns: repeat(5, minmax(0, 58px)); justify-content: center; gap: 12px; }
+#worlds button { width: 100%; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 4px solid var(--white); background: var(--c); color: #fff; opacity: .8; }
 #worlds button[aria-pressed=true] { opacity: 1; border-color: var(--lemon); box-shadow: 0 0 0 4px var(--lemon); }
-#worlds svg { display: block; width: 30px; height: 30px; margin: auto; }
+#worlds svg { display: block; width: 30px; height: 30px; }
 #levels h3 { font: 400 26px/1.1 Caprasimo, Georgia, serif; margin: 18px 0 4px; }
 #world-note { margin: 0 auto 18px; max-width: 30em; }
 #grid { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
@@ -63,6 +63,15 @@ button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; }
 #grid button:disabled { background: color-mix(in srgb, var(--wall) 45%, #c3cbe0); color: #0d1a44; box-shadow: none; cursor: default; }
 #grid button:disabled b { color: #0d1a44; }
 #grid button:disabled i { visibility: hidden; }
+
+#reset { margin: 28px auto 0; min-height: 48px; padding: 0 22px; border-radius: 24px; background: transparent; color: var(--white); border: 2px solid rgba(255, 255, 255, .7); font-size: 16px; }
+
+#confirm { width: min(92vw, 380px); padding: 24px 18px 28px; border: 0; border-radius: 22px; background: var(--white); color: var(--ink); text-align: center; box-shadow: 0 8px 0 #9db0dc; }
+#confirm::backdrop { background: rgba(10, 14, 40, .65); }
+#confirm h2 { font-size: 28px; }
+#confirm p { margin: 12px 0 20px; }
+#confirm .big { padding: 0 20px; }
+#confirm .plain { background: #dfe6f6; }
 
 #result { position: fixed; z-index: 2; top: calc(var(--top) + 84px); left: 50%; width: min(92vw, 380px); margin-left: calc(min(92vw, 380px) / -2); padding: 24px 16px 26px; border-radius: 22px; background: var(--white); color: var(--ink); text-align: center; box-shadow: 0 8px 0 #9db0dc, 0 20px 40px rgba(14, 42, 112, .5); }
 #result h2 { font-size: clamp(24px, 7.4vw, 30px); }
