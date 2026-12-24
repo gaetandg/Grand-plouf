@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Grand Plouf</title>
+<meta name="claude:search" content="Jeu de réflexion et de physique en français : on coupe des fils au doigt ou à la souris pour faire plonger Théodule, un sachet de thé, dans sa tasse. 90 niveaux dans cinq mondes (salon, jardin, marché aux épices, glace, lune), avec citrons à récolter, cuillères, bouilloires, coccinelles, piments, fils gelés et petites lunes. Porcelaine blanche sur décors colorés. Genre : casse-tête à cordes, jeu de cordes à couper, rope cutting puzzle game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2456c4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="title">
+<canvas id="scene" aria-label="Le Grand Plouf : zone de jeu"></canvas>
+
+<header id="hud">
+  <button id="menu" class="round" aria-label="Choisir un niveau"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" fill="currentColor"/></svg></button>
+  <button id="retry" class="round" aria-label="Recommencer le niveau"><svg viewBox="0 0 24 24"><path d="M6 8a8 8 0 1 1-1.5 7M6 3v5.500h5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <p id="score"></p>
+  <button id="sound" class="round" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z" fill="currentColor"/><path class="waves" d="M15 9.200a4 4 0 0 1 0 5.600M17.5 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="cross" d="M15.5 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</header>
+<p id="hint" aria-live="polite"></p>
+
+<main id="title">
+  <h1>Le Grand Plouf</h1>
+  <p>Coupe le fil de Théodule pour le faire plonger dans sa tasse.</p>
+  <div class="row"><button id="play" class="big">Jouer</button><button id="levels-open" class="big plain">Niveaux</button></div>
+</main>
+
+<section id="levels" aria-labelledby="levels-h">
+  <h2 id="levels-h">La carte des thés</h2>
+  <p id="total"></p>
+  <div id="worlds"></div>
+  <h3 id="world-name"></h3>
+  <p id="world-note"></p>
+  <ol id="grid"></ol>
+</section>
+
+<section id="result" aria-live="polite">
+  <h2 id="verdict"></h2>
+  <p id="lemons"></p>
+  <div class="row"><button id="next" class="big">Niveau suivant</button><button id="again" class="big plain">Rejouer</button></div>
+</section>
+
+<script src="js/physics.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
