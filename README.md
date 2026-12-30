@@ -13,7 +13,7 @@ HTML, CSS et JavaScript sans dépendance ni étape de compilation. Dessins, sons
 | --- | --- |
 | `js/physics.js` | physique, collisions, coupe des fils |
 | `js/levels.js` | les 30 niveaux du premier monde |
-| `js/worlds.js` | les 10 mondes et les 135 autres niveaux |
+| `js/worlds.js` | les 15 mondes et les 210 autres niveaux |
 | `js/render.js` | dessin sur canvas |
 | `js/audio.js` | bruitages et musique |
 | `js/main.js` | gestes, écrans, sauvegarde locale |

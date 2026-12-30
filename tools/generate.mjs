@@ -1,5 +1,6 @@
-// Fabrique un niveau : node tools/generate.mjs <monde 0-8> <niveau 0-14> [secondes] -> JSON sur la sortie standard
+// Fabrique un niveau : node tools/generate.mjs <monde, dans l'ordre de recipes.mjs> <niveau 0-14> [secondes] -> JSON sur la sortie standard
 import '../js/physics.js'; import recipes from './recipes.mjs';
+import { measure } from './window.mjs';
 import { play, randomActs, placeLemons, rnd, setSeed } from './solve.mjs';
 const [w, n, secs = 25] = process.argv.slice(2).map(Number), W = recipes[w], [name, q, hint] = W.levels[n], { Sim } = globalThis.Plouf;
 setSeed(1000 + w * 977 + n * 131 + (+process.env.SEED || 0));
@@ -34,6 +35,11 @@ function draft() {
   put('hands', q.hands, () => { const l = rr(46, 66), x = rr(l + 12, 388 - l), y = rr(330, 480); return [[x, y, l, (rnd() < .5 ? -1 : 1) * rr(5, 10) / 2, rr(0, 6)], [[x, y, l + 4]]]; });
   put('caramels', q.caramels, () => { const x = rr(45, 355), y = rr(300, 480); return [[x, y], [[x, y, 32]]]; });
   put('hats', q.hats, () => { let a; do a = [rr(45, 355), rr(330, 510), rr(45, 355), rr(240, 480)]; while (Math.hypot(a[0] - a[2], a[1] - a[3]) < 130); return [a, [[a[0], a[1], 36], [a[2], a[3], 36]]]; });
+  put('balloons', q.balloons, () => { const x = rr(55, 345), y = rr(340, 520); return [[x, y], [[x, y, 34], [x, y - 40, 24]]]; });
+  put('flasks', q.flasks, () => { const x = rr(45, 355), y = rr(330, 510); return [[x, y], [[x, y, 28]]]; });
+  put('geysers', q.geysers, () => { const x = rr(55, 345), y = rr(500, 610); return [[x, y, rr(250, 340), rr(6, 10) / 2, rr(0, 9) / 10], [[x, y + 14, 38]]]; });
+  put('belts', q.belts, () => { const [s, c] = seg(rr(50, 75) * 2, rnd() < .6 ? [0, 0] : [10, 30]); return [[...s, rnd() < .5 ? -1 : 1], c]; });
+  put('ghosts', q.ghosts, () => { const [s, c] = seg(rr(45, 65) * 2, [18, 60]); return [[...s, rr(6, 10) / 2, rr(0, 9) / 10], c]; });
   if (q.winds) {
     L.winds = many(q.winds, () => [rr(330, 500), rr(80, 120), rr(8, 14) * 100, rr(6, 10) / 2]).sort((a, b) => a[0] - b[0]);
     if (L.winds.some((v, i) => i && v[0] - L.winds[i - 1][0] < (v[1] + L.winds[i - 1][1]) / 2 + 12)) return null;
@@ -46,7 +52,7 @@ function draft() {
   return L;
 }
 
-const wants = Object.keys(q).filter(k => /clouds|winds|hands|caramels|hats|bugs|chilis|shelves|moons|kettles|spoons|sugars/.test(k)).map(k => ({ shelves: 'shelf' })[k] || k.slice(0, -1));
+const wants = Object.keys(q).filter(k => /balloons|flasks|geysers|belts|ghosts|clouds|winds|hands|caramels|hats|bugs|chilis|shelves|moons|kettles|spoons|sugars/.test(k)).map(k => ({ shelves: 'shelf' })[k] || k.slice(0, -1));
 const end = Date.now() + secs * 1000, pool = [];
 while (Date.now() < end * .65 + (end - secs * 1000) * .35) {
   const L = draft(); if (!L) continue;
@@ -59,7 +65,7 @@ while (Date.now() < end * .65 + (end - secs * 1000) * .35) {
 pool.sort((a, b) => b.score - a.score);
 for (const c of pool) {
   const r = placeLemons(c.L, 260);
-  if (r) { console.log(JSON.stringify({ w, n, p: c.p, score: c.score, ok: r.ok, L: { ...c.L, lemons: r.lemons } })); process.exit(0); }
+  if (r && measure({ ...c.L, lemons: r.lemons }, r.acts).ms >= 180) { console.log(JSON.stringify({ w, n, p: c.p, score: c.score, ok: r.ok, L: { ...c.L, lemons: r.lemons } })); process.exit(0); }
   if (Date.now() > end + 25000) break;
 }
 console.error(`échec ${w} ${n} ${name} (${pool.length} pistes)`); process.exit(1);

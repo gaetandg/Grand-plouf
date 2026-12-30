@@ -3,6 +3,7 @@
 var Plouf = globalThis.Plouf = globalThis.Plouf || {};
 {
   const G = 900, DT = 1 / 120, R = 19, FREEZE = 2.5;
+  const BELT = 150, SOLID = .58, SPURT = .42, FLIP = 1.1; // vitesse des tapis, part du temps où une planche est solide et où un geyser jaillit, durée d'une fiole
   const hyp = (a, b) => Math.sqrt(a * a + b * b);
 
   function strand(x1, y1, x2, y2, len) {
@@ -50,7 +51,10 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         ...(level.spoons || []).map(s => ({ s, type: 'spoon', e: .96 })),
         ...(level.shelves || []).map(s => ({ s, type: 'shelf', e: .25 })),
         ...(level.sugars || []).map(s => ({ s, type: 'sugar', e: .1, hit: 0 })),
-      ].map(o => ({ ...o, x1: o.s[0], y1: o.s[1], x2: o.s[2], y2: o.s[3], r: o.type === 'sugar' ? 10 : 5, squash: 0 }));
+        // Tapis roulants : ils entraînent Théodule, un toucher inverse leur sens. Planches fantômes : solides une partie du temps.
+        ...(level.belts || []).map(s => ({ s, type: 'belt', e: .1, dir: s[4], roll: 0 })),
+        ...(level.ghosts || []).map(s => ({ s, type: 'ghost', e: .5, period: s[4], phase: s[5], off: false, k: 0 })),
+      ].map(o => ({ ...o, x1: o.s[0], y1: o.s[1], x2: o.s[2], y2: o.s[3], r: o.type === 'sugar' ? 10 : o.type === 'belt' ? 11 : 5, squash: 0 }));
       this.kettles = (level.kettles || []).map(([x, y, deg, len, on]) => {
         const a = deg * Math.PI / 180;
         return { x, y, dx: Math.cos(a), dy: Math.sin(a), len, w: 30, on: !!on };
@@ -68,6 +72,11 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       this.caramels = (level.caramels || []).map(([x, y]) => ({ x, y, held: false, spent: false }));
       this.stuck = null;
       this.hats = (level.hats || []).map(([x1, y1, x2, y2]) => ({ x1, y1, x2, y2, spent: false }));
+      // Ballons : ils emportent Théodule vers le haut jusqu'à ce qu'on les touche. Geysers : ils jaillissent à heure régulière. Fioles : elles inversent la pesanteur un instant.
+      this.balloons = (level.balloons || []).map(([x, y]) => ({ x, y, held: false, spent: false }));
+      this.fly = null;
+      this.geysers = (level.geysers || []).map(([x, y, h, period, phase]) => ({ x, y, h, period, phase, k: 0, on: false }));
+      this.flasks = (level.flasks || []).map(([x, y]) => ({ x, y, got: false }));
       this.g = G * (level.g || 1);
       this.used = new Set(); // objets qui ont servi, pour l'outil de vérification
       const [cx, cy, mv] = level.cup;
@@ -123,7 +132,20 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       for (const b of this.bugs) { b.x = b.x1 = b.x2 = b.x0 + b.mv[0] * wave(b.mv); b.y = b.y1 = b.y2 = b.y0 + b.mv[1] * wave(b.mv); }
       for (const c of this.clouds) if (c.mv) { c.x = c.x0 + c.mv[0] * wave(c.mv); c.vx = c.mv[0] * 2 * Math.PI / c.mv[1] * Math.cos(this.t * 2 * Math.PI / c.mv[1]); }
       for (const a of this.hands) { const q = a.a0 + a.w * this.t; a.x2 = a.x1 + Math.cos(q) * a.len; a.y2 = a.y1 + Math.sin(q) * a.len; }
-      h.vy += this.g * DT;
+      for (const s of this.segs) if (s.type === 'ghost') {
+        s.k = (this.t / s.period + s.phase) % 1;
+        // La planche ne redevient jamais solide à travers Théodule.
+        if (s.k >= SOLID) s.off = true; else if (s.off && !this.touches(s)) s.off = false;
+      } else if (s.type === 'belt') s.roll += s.dir * BELT * DT;
+      if (this.fly) { h.vy += (-115 - h.vy) * .03; h.vx *= .992; } else h.vy += this.g * DT * (h.flip > 0 ? -.6 : 1);
+      for (const s of this.geysers) {
+        s.k = (this.t / s.period + s.phase) % 1; const on = s.k < SPURT;
+        if (on && !s.on && !this.settling) this.events.push({ type: 'geyser', x: s.x, y: s.y });
+        s.on = on; const up = s.y - h.y, side = h.x - s.x;
+        if (on && up > -8 && up < s.h && Math.abs(side) < 30) {
+          h.vy -= 2100 * (1 - .7 * Math.max(0, up) / s.h) * DT; h.vx -= side * 9 * DT; h.vx *= .988; h.vy *= .988; this.used.add('geyser');
+        }
+      }
       for (const w of this.winds) {
         w.now = Math.sin(this.t * 2 * Math.PI / w.period);
         if (Math.abs(h.y - w.y) < w.h / 2) { h.vx += w.force * w.now * DT; this.used.add('wind'); }
@@ -160,7 +182,7 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
           if (v > 0) { h.vx -= v * nx; h.vy -= v * ny; }
         }
       }
-      for (const s of this.segs) if (!s.gone) this.collide(s);
+      for (const s of this.segs) if (!s.gone && !s.off) this.collide(s);
       for (const b of this.bugs) this.collide(b);
       for (const a of this.hands) this.collide(a);
       for (const m of this.moons) this.collide(m);
@@ -171,6 +193,11 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         const s = this.stuck;
         if (hyp(h.x - s.hx, h.y - s.hy) > 5) this.free(); else { h.x = s.hx; h.y = s.hy; h.vx = h.vy = h.spin = 0; }
       }
+    }
+
+    touches(s) {
+      const h = this.hero, ex = s.x2 - s.x1, ey = s.y2 - s.y1, u = Math.max(0, Math.min(1, ((h.x - s.x1) * ex + (h.y - s.y1) * ey) / (ex * ex + ey * ey || 1)));
+      return hyp(h.x - s.x1 - ex * u, h.y - s.y1 - ey * u) < s.r + h.r - 3;
     }
 
     collide(s) {
@@ -194,6 +221,10 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
           this.events.push({ type: 'hit', on: s.type, x: h.x - nx * h.r, y: h.y - ny * h.r, v: -v });
         }
       }
+      if (s.type === 'belt') {
+        const l = hyp(ex, ey), tx = ex / l, ty = ey / l, add = (s.dir * (ny < 0 ? BELT : -BELT) - h.vx * tx - h.vy * ty) * .1;
+        h.vx += add * tx; h.vy += add * ty; h.spin *= .9;
+      }
       if (s.type === 'sugar' && !s.hit && !this.settling) s.hit = this.t + 1e-6;
     }
 
@@ -210,6 +241,14 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
           p.got = true; h.vy = -640 * Math.sqrt(this.g / G); h.vx *= .7; h.boost = .7; this.used.add('chili'); this.events.push({ type: 'chili', x: p.x, y: p.y });
         }
         if (h.boost > 0) h.boost -= DT;
+        if (h.flip > 0) h.flip -= DT;
+        for (const f of this.flasks) if (!f.got && near(f, 33)) {
+          f.got = true; h.flip = FLIP; h.vx *= .7; h.vy *= .3; this.used.add('flask'); this.events.push({ type: 'flask', x: f.x, y: f.y });
+        }
+        for (const b of this.balloons) if (!b.spent && !this.fly && near(b, 36)) {
+          b.held = b.spent = true; this.fly = b; h.vx *= .5; h.vy *= .3; this.used.add('balloon'); this.events.push({ type: 'lift', x: b.x, y: b.y });
+        }
+        if (this.fly && h.y < 60) this.pop(); // le ballon éclate au plafond
         for (const c of this.caramels) if (!c.spent && !this.stuck && near(c, 32)) {
           c.held = c.spent = true; c.hx = h.x; c.hy = h.y; h.vx = h.vy = h.spin = 0; this.stuck = c;
           this.used.add('caramel'); this.events.push({ type: 'stick', x: c.x, y: c.y });
@@ -274,11 +313,23 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       c.held = false; this.stuck = null; this.events.push({ type: 'free', x: c.x, y: c.y });
     }
 
+    // Éclate le ballon qui porte Théodule.
+    pop() {
+      const b = this.fly; if (!b) return;
+      b.held = false; this.fly = null; this.events.push({ type: 'pop', x: this.hero.x, y: this.hero.y - 52 });
+    }
+    // Inverse le i-ième tapis roulant.
+    reverse(i) {
+      const s = this.segs.filter(o => o.type === 'belt')[i];
+      s.dir = -s.dir; this.events.push({ type: 'reverse', x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 });
+    }
+
     toggle(i) {
       const k = this.kettles[i];
       k.on = !k.on; this.events.push({ type: 'kettle', on: k.on, x: k.x, y: k.y });
     }
   }
 
+  Object.assign(Plouf, { SOLID, SPURT, FLIP });
   Plouf.FREEZE = FREEZE; Plouf.Sim = Sim; Plouf.DT = DT;
 }

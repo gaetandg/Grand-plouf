@@ -90,6 +90,11 @@
     if (e.type === 'stick') { audio.play('stick'); burst(e.x, e.y, 8, ['#e8a03a', '#ffe3a4'], 110, 0, 4); }
     if (e.type === 'free') { audio.play('free'); burst(e.x, e.y, 12, ['#e8a03a', '#c9761c', '#ffe3a4'], 150, 0, 4); navigator.vibrate?.(12); $('hint').className = 'off'; }
     if (e.type === 'hat') { audio.play('hat'); burst(e.x, e.y, 14, ['#ffe9a8', '#7b4fd0', '#fff'], 150, 40, 4); burst(e.x2, e.y2, 18, ['#ffe9a8', '#7b4fd0', '#fff'], 190, 90, 4); }
+    if (e.type === 'lift') { audio.play('lift'); burst(e.x, e.y, 8, ['#fff', '#ffd42e'], 90, 0, 3); }
+    if (e.type === 'pop') { audio.play('pop'); burst(e.x, e.y, 16, ['#ff5d6e', '#ffb3bb', '#fff'], 190, 0, 4); navigator.vibrate?.(12); $('hint').className = 'off'; }
+    if (e.type === 'flask') { audio.play('flask'); burst(e.x, e.y, 18, ['#b6ff5a', '#eaffc4', '#5fd0c0'], 170, 0, 4); }
+    if (e.type === 'geyser') audio.play('geyser');
+    if (e.type === 'reverse') { audio.play('reverse'); navigator.vibrate?.(8); $('hint').className = 'off'; }
     if (e.type === 'kettle') { audio.play('kettle', e.on); $('hint').className = 'off'; }
     if (e.type === 'won') { audio.play('won'); burst(sim.cup.x, sim.cup.y, 34, [C.tea, C.tea, C.teaDark, C.white], 210, 190, 5.5); navigator.vibrate?.(35); }
     if (e.type === 'burnt') { audio.play('burnt'); burst(e.x, e.y, 24, ['#ff8a1f', '#5b6480', '#ffe680', '#2b3557'], 130, 60, 5); }
@@ -117,7 +122,7 @@
     view.resize(cv, innerWidth, innerHeight, top);
   }
 
-  // Gestes : glisser coupe les fils, toucher une bouilloire l'actionne, toucher un caramel libère Théodule. Plusieurs doigts à la fois.
+  // Gestes : glisser coupe les fils, toucher une bouilloire l'actionne, toucher un caramel ou un ballon libère Théodule, toucher un tapis l'inverse. Plusieurs doigts à la fois.
   const fingers = new Map();
   cv.addEventListener('pointerdown', e => {
     audio.unlock();
@@ -137,6 +142,10 @@
     const f = fingers.get(e.pointerId); fingers.delete(e.pointerId);
     if (!f || e.type === 'pointercancel' || f.moved > 14 || screen !== 'play' || sim.state !== 'play') return;
     if (sim.stuck && Math.hypot(sim.stuck.x - f.p.x, sim.stuck.y - f.p.y) < 56) return sim.free();
+    if (sim.fly && Math.hypot(sim.hero.x - f.p.x, sim.hero.y - 30 - f.p.y) < 66) return sim.pop();
+    // Distance du doigt à un tapis roulant.
+    const belt = sim.segs.filter(s => s.type === 'belt').findIndex(s => { const ex = s.x2 - s.x1, ey = s.y2 - s.y1, u = Math.max(0, Math.min(1, ((f.p.x - s.x1) * ex + (f.p.y - s.y1) * ey) / (ex * ex + ey * ey))); return Math.hypot(f.p.x - s.x1 - ex * u, f.p.y - s.y1 - ey * u) < 38; });
+    if (belt >= 0) return sim.reverse(belt);
     const i = sim.kettles.findIndex(k => Math.hypot(k.hx - f.p.x, k.hy - f.p.y) < 46);
     if (i >= 0) sim.toggle(i);
   };
