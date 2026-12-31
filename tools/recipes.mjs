@@ -47,4 +47,29 @@ export default [
     ['Trapèze', { r: 1, m: 1, hats: 1 }], ['Quatre chapeaux', { r: 2, hats: 2 }, 'Les rubans de même couleur vont ensemble.'], ['Tour de cartes', { r: 2, hats: 1, bugs: 1 }], ['Lapin blanc', { r: 2, hats: 1, clouds: 1 }],
     ['Fumigène', { r: 2, hats: 1, kettles: 1 }], ['Le grand saut', { r: 3, hats: 1, chilis: 1 }], ['Disparition', { r: 2, hats: 1, c: 1 }], ['Collé au plafond', { r: 2, hats: 1, caramels: 1 }],
     ['Hypnose', { r: 2, hats: 1, hands: 1 }], ['Courant d’air magique', { r: 2, hats: 1, winds: 1, candles: 1 }], ['Le grand final', { r: 3, hats: 2, caramels: 1, bugs: 1, candles: 1 }] ] },
+  { id: 'fete', levels: [
+    ['Premier ballon', { r: 1, balloons: 1, easy: 1 }, 'Le ballon emporte Théodule. Touche-le pour l’éclater.'], ['Barbe à thé', { r: 2, balloons: 1 }], ['Pomme d’amour', { r: 2, balloons: 1, candles: 1 }], ['Grande roue', { r: 1, m: 1, balloons: 1 }],
+    ['Lâcher de ballons', { r: 2, balloons: 2 }], ['Chamboule-tout', { r: 2, balloons: 1, sugars: 1 }], ['Manège', { r: 2, balloons: 1, hands: 1 }], ['Orgue à vapeur', { r: 1, balloons: 1, kettles: 1 }],
+    ['Trois tickets', { r: 3, balloons: 1 }], ['Pêche aux canards', { r: 2, balloons: 1, c: 1 }], ['Auto-tamponneuse', { r: 2, balloons: 1, bugs: 2 }], ['Vent de foire', { r: 2, balloons: 1, winds: 1 }],
+    ['Train fantôme', { r: 2, balloons: 1, spoons: 1, candles: 1 }], ['Montagnes russes', { r: 2, balloons: 2, shelves: 1 }], ['Feu d’artifice', { r: 3, balloons: 2, chilis: 1, candles: 1 }] ] },
+  { id: 'volcan', levels: [
+    ['Ça gronde', { r: 1, geysers: 1, easy: 1 }, 'Le geyser jaillit à heure régulière. Observe-le avant de couper.'], ['Eau chaude', { r: 2, geysers: 1 }], ['Lave en vue', { r: 2, geysers: 1, candles: 1 }], ['Pont de singe', { r: 1, m: 1, geysers: 1 }],
+    ['Deux bouches', { r: 2, geysers: 2 }], ['Pierre ponce', { r: 2, geysers: 1, sugars: 1 }], ['Braises', { r: 2, geysers: 1, chilis: 1 }], ['Cratère', { r: 2, geysers: 1, spoons: 1 }],
+    ['Trois lianes', { r: 3, geysers: 1 }], ['Radeau', { r: 2, geysers: 1, c: 1 }], ['Nuage de cendres', { r: 2, geysers: 1, clouds: 1 }], ['Scarabée de feu', { r: 2, geysers: 1, bugs: 1 }],
+    ['Fumerolles', { r: 2, geysers: 2, candles: 1 }], ['Ballon-sonde', { r: 2, geysers: 1, balloons: 1 }], ['Éruption', { r: 3, geysers: 2, chilis: 1, candles: 1 }] ] },
+  { id: 'labo', levels: [
+    ['Tête en bas', { r: 1, flasks: 1, easy: 1 }, 'La fiole inverse la pesanteur : Théodule tombe vers le haut.'], ['Expérience n° 2', { r: 2, flasks: 1 }], ['Bec Bunsen', { r: 2, flasks: 1, candles: 1 }], ['Pendule', { r: 1, m: 1, flasks: 1 }],
+    ['Double dose', { r: 2, flasks: 2 }], ['Éprouvette', { r: 2, flasks: 1, spoons: 1 }], ['Cristaux', { r: 2, flasks: 1, sugars: 1 }], ['Alambic', { r: 1, flasks: 1, kettles: 1 }],
+    ['Triple filtre', { r: 3, flasks: 1 }], ['Échantillon mobile', { r: 2, flasks: 1, c: 1 }], ['Azote liquide', { r: 2, flasks: 1, ice: 1 }], ['Champ magnétique', { r: 2, flasks: 1, moons: 1 }],
+    ['Réaction en chaîne', { r: 2, flasks: 2, chilis: 1 }], ['Téléportation', { r: 2, flasks: 1, hats: 1 }], ['Eurêka !', { r: 3, flasks: 2, balloons: 1, candles: 1 }] ] },
+  { id: 'biscuiterie', levels: [
+    ['En route', { r: 1, belts: 1, easy: 1 }, 'Le tapis roule. Touche-le pour changer son sens.'], ['Petit-beurre', { r: 2, belts: 1 }], ['Four chaud', { r: 2, belts: 1, candles: 1 }], ['Bras mécanique', { r: 1, m: 1, belts: 1 }],
+    ['Deux étages', { r: 2, belts: 2 }], ['Sucre glace', { r: 2, belts: 1, sugars: 1 }], ['Spéculoos', { r: 2, belts: 1, spoons: 1 }], ['Coup de vapeur', { r: 1, belts: 1, kettles: 1 }],
+    ['Trois emballages', { r: 3, belts: 1 }], ['Livraison', { r: 2, belts: 1, c: 1 }], ['Pain d’épices', { r: 2, belts: 1, chilis: 1 }], ['Cœur fondant', { r: 2, belts: 1, caramels: 1 }],
+    ['Madeleine', { r: 2, belts: 1, balloons: 1 }], ['Pétrin', { r: 2, belts: 2, hands: 1 }], ['Heure de pointe', { r: 3, belts: 2, bugs: 1, candles: 1 }] ] },
+  { id: 'hante', levels: [
+    ['Qui est là ?', { r: 1, ghosts: 1, easy: 1 }, 'La planche fantôme disparaît, puis revient. Choisis ton moment.'], ['Plancher qui craque', { r: 2, ghosts: 1 }], ['Chandelier', { r: 2, ghosts: 1, candles: 1 }], ['Lustre', { r: 1, m: 1, ghosts: 1 }],
+    ['Couloir sans fin', { r: 2, ghosts: 2 }], ['Araignée du soir', { r: 2, ghosts: 1, bugs: 1 }], ['Brume', { r: 2, ghosts: 1, clouds: 1 }], ['Minuit moins une', { r: 2, ghosts: 1, hands: 1 }],
+    ['Trois soupirs', { r: 3, ghosts: 1 }], ['Service volant', { r: 2, ghosts: 1, c: 1 }], ['Courant d’air', { r: 2, ghosts: 1, winds: 1 }], ['Potion du comte', { r: 2, ghosts: 1, flasks: 1 }],
+    ['Passage secret', { r: 2, ghosts: 1, hats: 1 }], ['Oubliettes', { r: 2, ghosts: 2, balloons: 1 }], ['Le bal des fantômes', { r: 3, ghosts: 2, geysers: 1, candles: 1 }] ] },
 ];

@@ -14,6 +14,11 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
     confiserie: { wall: '#bd3f7c', wall2: '#e2699f', deep: '#7c1c4c', night: '#5f1238', shadow: '88,14,52', mark: '#ffe0ee', glaze: '#c23f80', tea: '#e8a04a', teaDark: '#b06a1e' },
     cabaret: { wall: '#2f3138', wall2: '#4a4d58', deep: '#17181d', night: '#101115', shadow: '8,8,12', mark: '#f3d489', glaze: '#8f1d3a', tea: '#d4a83a', teaDark: '#967018' },
     lune: { wall: '#2a2163', wall2: '#46368c', deep: '#150f3d', night: '#120c38', shadow: '10,6,36', mark: '#d9ccff', glaze: '#5a45b8', tea: '#8b7bff', teaDark: '#4f3fc4' },
+    fete: { wall: '#2f8fce', wall2: '#74c4ea', deep: '#17598c', night: '#114670', shadow: '12,58,98', mark: '#fff6d8', glaze: '#e2552f', tea: '#f29a3f', teaDark: '#bf651a' },
+    volcan: { wall: '#6e1f1b', wall2: '#a63c26', deep: '#35100f', night: '#270b0b', shadow: '34,6,6', mark: '#ffb35c', glaze: '#a5301d', tea: '#ff8f3a', teaDark: '#c9541a' },
+    labo: { wall: '#6d7d16', wall2: '#9bab2e', deep: '#3d4808', night: '#2e3705', shadow: '38,46,4', mark: '#f6ffc2', glaze: '#5f7010', tea: '#4fc3b0', teaDark: '#278573' },
+    biscuiterie: { wall: '#6a4029', wall2: '#93603e', deep: '#3c2012', night: '#2d170c', shadow: '36,16,6', mark: '#ffdca6', glaze: '#8a5230', tea: '#d9a05a', teaDark: '#9c6428' },
+    hante: { wall: '#54234f', wall2: '#7c3f72', deep: '#2c0f2c', night: '#200a21', shadow: '26,6,28', mark: '#d5f5df', glaze: '#6b2f64', tea: '#7fd6a0', teaDark: '#3f9468' },
   };
   Object.assign(C, { shadow: '14,42,112', mark: '#cfe0ff', glaze: '#2456c4', tea: C.red, teaDark: C.redDark });
   const BASE = { ...C }, sh = a => `rgba(${C.shadow},${a})`;
@@ -115,6 +120,59 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       g.globalAlpha = .28; g.beginPath(); g.moveTo(0, -42); g.lineTo(42, 0); g.lineTo(0, 42); g.lineTo(-42, 0); g.closePath(); path(null, C.mark, 1.8);
       g.globalAlpha = .34; const s = (i * 2 + j * 3) % 3 ? 9 : 17; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * TAU / 10, r = k % 2 ? s * .45 : s; g.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } g.closePath(); path(C.mark);
       for (const [x, y] of [[-50, -50], [50, -50], [-50, 50], [50, 50]]) disc(x, y, 4, C.mark);
+    },
+  });
+
+  Object.assign(TILE, {
+    // Grandes roues et chapiteaux rayés.
+    fete(i, j) {
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      if ((i + j) % 2) {
+        g.globalAlpha = .3; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(0, -34); g.lineTo(-36 + k * 12, 2); g.lineTo(-24 + k * 12, 2); g.closePath(); path(k % 2 ? C.mark : C.deep); g.beginPath(); g.rect(-30 + k * 10, 6, 10, 32); path(k % 2 ? C.mark : C.deep); }
+        g.beginPath(); for (let k = 0; k < 6; k++) { g.moveTo(-36 + k * 12, 2); g.arc(-30 + k * 12, 2, 6, Math.PI, 0, true); } path(C.mark); g.beginPath(); g.moveTo(0, -34); g.lineTo(0, -46); g.lineTo(12, -42); g.lineTo(0, -38); path(C.mark); return;
+      }
+      g.globalAlpha = .3; g.beginPath(); g.moveTo(-20, 44); g.lineTo(0, -4); g.lineTo(20, 44); path(null, C.mark, 4); disc(0, -4, 34, null, C.mark, 3.5); disc(0, -4, 26, null, C.mark, 1.6);
+      for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + .2, x = Math.cos(a) * 34, y = -4 + Math.sin(a) * 34; g.beginPath(); g.moveTo(0, -4); g.lineTo(x, y); path(null, C.mark, 1.8); g.beginPath(); g.arc(x, y + 2, 6, 0, Math.PI); g.closePath(); path(k % 2 ? C.mark : C.deep); } disc(0, -4, 5, C.mark);
+    },
+    // Roche fendue, veines de lave et petits volcans.
+    volcan(i, j) {
+      const k = (i * 3 + j * 5) % 4, m = k % 2 ? -1 : 1; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (k === 2) {
+        g.globalAlpha = .55; g.beginPath(); g.moveTo(-42, 38); g.quadraticCurveTo(-18, 22, -11, -8); g.lineTo(11, -8); g.quadraticCurveTo(18, 22, 42, 38); g.closePath(); path(C.deep);
+        g.globalAlpha = .4; g.beginPath(); g.moveTo(-11, -8); g.lineTo(11, -8); g.lineTo(13, 6); g.lineTo(6, 1); g.lineTo(2, 16); g.lineTo(-4, 2); g.lineTo(-13, 6); g.closePath(); path(C.mark);
+        g.globalAlpha = .2; for (const [x, y, r] of [[2, -20, 7], [9, -31, 9], [0, -42, 7]]) disc(x, y, r, C.mark); return;
+      }
+      const crack = () => { g.beginPath(); g.moveTo(-50, 0); for (const [x, y] of [[-32, -13 * m], [-9, 7 * m], [14, -8 * m], [31, 11 * m], [50, 0]]) g.lineTo(x, y); if (k !== 1) { g.moveTo(-9, 7 * m); g.lineTo(-14, 28 * m); g.lineTo(0, 50 * m); } if (k !== 3) { g.moveTo(14, -8 * m); g.lineTo(9, -30 * m); g.lineTo(0, -50 * m); } };
+      crack(); g.globalAlpha = .4; path(null, C.deep, 11); g.globalAlpha = .34; path(null, C.mark, 2.500);
+    },
+    // Verrerie et molécules.
+    labo(i, j) {
+      g.lineCap = 'round'; g.lineJoin = 'round'; const k = (i + j * 2) % 3; g.rotate(((i * 5 + j * 3) % 5 - 2) * .09);
+      if (k === 0) {
+        g.globalAlpha = .3; g.beginPath(); g.moveTo(-8, -36); g.lineTo(-8, -10); g.lineTo(-28, 26); g.quadraticCurveTo(-30, 36, -20, 36); g.lineTo(20, 36); g.quadraticCurveTo(30, 36, 28, 26); g.lineTo(8, -10); g.lineTo(8, -36); g.moveTo(-13, -36); g.lineTo(13, -36); path(null, C.mark, 4);
+        g.beginPath(); g.moveTo(-19, 12); g.lineTo(19, 12); g.lineTo(25, 28); g.quadraticCurveTo(25, 32, 20, 32); g.lineTo(-20, 32); g.quadraticCurveTo(-25, 32, -25, 28); g.closePath(); path(C.mark); disc(-3, 2, 3.5, C.mark); disc(4, -8, 2.5, C.mark); return;
+      }
+      const hex = (x, y, r) => { g.beginPath(); for (let n = 0; n < 6; n++) g.lineTo(x + Math.sin(n * TAU / 6) * r, y - Math.cos(n * TAU / 6) * r); g.closePath(); };
+      g.globalAlpha = k === 1 ? .3 : .4; const c = k === 1 ? C.mark : C.deep; hex(-13, -6, 20); path(null, c, 4); hex(21.600, -6, 20); path(null, c, 4); g.beginPath(); g.moveTo(-13, 14); g.lineTo(-13, 34); g.moveTo(39, -16); g.lineTo(46, -28); path(null, c, 4); for (const [x, y] of [[-13, 36], [46, -30], [-30, -16]]) disc(x, y, 6, c);
+    },
+    // Biscuits : ronds aux pépites, petits-beurre dentelés.
+    biscuiterie(i, j) {
+      g.rotate(((i * 3 + j * 7) % 7 - 3) * .16);
+      if ((i + j) % 2) {
+        g.globalAlpha = .24; g.beginPath(); g.rect(-32, -23, 64, 46); for (let k = 0; k < 7; k++) for (const y of [-23, 23]) { g.moveTo(-22 + k * 9, y); g.arc(-27 + k * 9, y, 5, 0, TAU); } for (let k = 0; k < 5; k++) for (const x of [-32, 32]) { g.moveTo(x + 5, -18 + k * 9); g.arc(x, -18 + k * 9, 5, 0, TAU); } path(C.mark);
+        g.globalAlpha = .5; for (let x = -20; x <= 20; x += 13.300) for (const y of [-11, 0, 11]) disc(x, y, 2, C.wall); return;
+      }
+      g.globalAlpha = .24; disc(0, 0, 31, C.mark); g.globalAlpha = .55; for (const [x, y, r] of [[-12, -12, 5], [10, -15, 4], [16, 4, 5.500], [-3, 3, 4], [-17, 9, 4], [3, 18, 5]]) disc(x, y, r, C.deep);
+    },
+    // Fenêtres gothiques éclairées et chauves-souris.
+    hante(i, j) {
+      const k = (i * 3 + j * 2) % 4; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (k % 2 === 0) {
+        const arch = (w, y, h) => { g.beginPath(); g.moveTo(-w, h); g.lineTo(-w, y); g.quadraticCurveTo(-w, y - w * .9, 0, y - w * 1.6); g.quadraticCurveTo(w, y - w * .9, w, y); g.lineTo(w, h); g.closePath(); };
+        g.globalAlpha = .55; arch(25, -8, 42); path(C.deep); g.globalAlpha = k ? .3 : .16; arch(19, -7, 37); path(C.mark); g.globalAlpha = .7; g.beginPath(); g.moveTo(0, -36); g.lineTo(0, 37); g.moveTo(-19, 0); g.lineTo(19, 0); g.moveTo(-19, 19); g.lineTo(19, 19); path(null, C.deep, 3.5); return;
+      }
+      g.globalAlpha = .5; g.translate(k === 1 ? -6 : 8, k === 1 ? -8 : 10); g.rotate(k === 1 ? -.15 : .2); g.scale(k === 1 ? 1 : .7, k === 1 ? 1 : .7);
+      g.beginPath(); g.moveTo(-4, -10); g.lineTo(-7, -18); g.lineTo(0, -13); g.lineTo(7, -18); g.lineTo(4, -10); g.quadraticCurveTo(18, -20, 38, -12); g.quadraticCurveTo(30, -4, 30, 6); g.quadraticCurveTo(22, 0, 16, 7); g.quadraticCurveTo(9, 3, 0, 14); g.quadraticCurveTo(-9, 3, -16, 7); g.quadraticCurveTo(-22, 0, -30, 6); g.quadraticCurveTo(-30, -4, -38, -12); g.quadraticCurveTo(-18, -20, -4, -10); path(C.deep);
     },
   });
 
@@ -384,6 +442,69 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
     g.restore();
   }
 
+  // Ballon : posé, il flotte sur place au bout d'une ficelle ; accroché, il porte Théodule.
+  const BALLOON = ['#ff5d6e', '#ffd42e', '#8f6bff'];
+  function balloon(b, i, t, a) {
+    if (b.spent && !b.held) return;
+    const sway = still.matches ? 0 : Math.sin(t * 2.2 + i * 2) * 3, x = b.held ? a.x : b.x, y = b.held ? a.y : b.y + 22, tx = x + sway, ty = y - 48, c = BALLOON[i % 3];
+    if (b.held) { const p = still.matches ? .4 : t * .9 % 1; disc(tx, ty, 26 + p * 22, null, `rgba(255,255,255,${1 - p})`, 4); }
+    else disc(b.x, b.y - 8, 40, 'rgba(255,255,255,.16)');
+    g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - sway * 2, y - 14, tx, ty + 24); path(null, C.ink, 4); path(null, C.white, 2);
+    oval(tx + 2, ty + 5, 21, 25, sh(.3)); g.beginPath(); g.moveTo(tx, ty + 23); g.lineTo(tx - 5, ty + 30); g.lineTo(tx + 5, ty + 30); g.closePath(); g.lineJoin = 'round'; path(c, C.ink, 2);
+    oval(tx, ty, 21, 25, c, C.ink, 2.2); g.beginPath(); g.ellipse(tx, ty, 14, 18, 0, 3.4, 4.5); path(null, 'rgba(255,255,255,.85)', 4);
+  }
+
+  // Geyser : la vapeur frémit juste avant le jet, et une jauge en arc indique le temps restant.
+  function geyser(s, t) {
+    const { x, y } = s;
+    if (s.on) {
+      const f = Math.min(1, s.k / .05, (Plouf.SPURT - s.k) / .05), top = s.h * Math.max(0, f), gr = g.createLinearGradient(0, y, 0, y - top - 1);
+      gr.addColorStop(0, 'rgba(235,252,255,.85)'); gr.addColorStop(1, 'rgba(170,228,240,.15)'); g.beginPath(); g.moveTo(x - 13, y); g.quadraticCurveTo(x - 18, y - top * .6, x - 29, y - top); g.quadraticCurveTo(x, y - top - 18, x + 29, y - top); g.quadraticCurveTo(x + 18, y - top * .6, x + 13, y); g.closePath(); path(gr);
+      for (let i = 0; i < 14; i++) { const p = ((still.matches ? 0 : t * 1.5) + i / 14) % 1; disc(x + Math.sin(i * 7.3) * (6 + 20 * p), y - top * p, 3 + 6 * p, `rgba(255,255,255,${.8 * (1 - p)})`); }
+    } else {
+      g.setLineDash([3, 11]); g.lineCap = 'round'; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(x + q * 16, y - 12); g.lineTo(x + q * 28, y - s.h); path(null, 'rgba(255,255,255,.34)', 3); } g.setLineDash([]);
+      if (s.k > .78) for (let i = 0; i < 6; i++) { const p = ((still.matches ? .5 : t * 2) + i / 6) % 1; disc(x + Math.sin(i * 5) * 11, y - 26 * p, 3 + 4 * p, `rgba(255,255,255,${.9 * (1 - p)})`); }
+    }
+    oval(x, y + 32, 44, 7, sh(.4)); g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(x - 42, y + 32); g.quadraticCurveTo(x - 24, y + 20, x - 17, y); g.lineTo(x + 17, y); g.quadraticCurveTo(x + 24, y + 20, x + 42, y + 32); g.closePath(); path('#5a4a4c', '#1d1214', 2.4);
+    g.beginPath(); g.moveTo(x - 32, y + 29); g.quadraticCurveTo(x - 18, y + 18, x - 11, y + 5); path(null, '#93797a', 4); oval(x, y, 17, 5, '#bff0fa', '#1d1214', 2.4);
+    const left = s.on ? 1 - s.k / Plouf.SPURT : (s.k - Plouf.SPURT) / (1 - Plouf.SPURT); disc(x, y + 19, 8, '#1d1214'); g.beginPath(); g.moveTo(x, y + 19); g.arc(x, y + 19, 6, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.closePath(); path(s.on ? '#8fe6f7' : '#ffb35c');
+  }
+
+  function flask(f, t, i) {
+    if (f.got) return;
+    g.save(); g.translate(f.x, f.y + (still.matches ? 0 : Math.sin(t * 2.4 + i * 2) * 2)); disc(0, 0, 29, 'rgba(240,255,190,.26)'); g.lineJoin = 'round'; g.lineCap = 'round';
+    // Flèche vers le haut : la pesanteur s'inverse.
+    const up = still.matches ? 0 : (t * 1.2 + i * .3) % 1 * 5; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 24 - 5, -2 - up); g.lineTo(q * 24, -8 - up); g.lineTo(q * 24 + 5, -2 - up); path(null, C.white, 3); }
+    const shape = () => { g.beginPath(); g.moveTo(-5, -20); g.lineTo(-5, -8); g.lineTo(-16, 12); g.quadraticCurveTo(-17, 19, -10, 19); g.lineTo(10, 19); g.quadraticCurveTo(17, 19, 16, 12); g.lineTo(5, -8); g.lineTo(5, -20); g.closePath(); };
+    g.save(); g.translate(2, 4); shape(); path(sh(.4)); g.restore(); shape(); path('#f4fffb'); g.save(); g.clip(); g.fillStyle = '#a4ee3c'; g.fillRect(-20, 3, 40, 20); g.fillStyle = '#d7ff8c'; g.fillRect(-20, 3, 40, 3); for (let k = 0; k < 3; k++) disc(-7 + k * 7, 15 - ((still.matches ? 0 : t * 9) + k * 4) % 11, 1.8, '#f3ffd6'); g.restore();
+    shape(); path(null, C.ink, 2.3); g.beginPath(); g.roundRect(-7, -26, 14, 8, 2.500); path('#c98a4b', C.ink, 2); g.restore();
+  }
+
+  // Tapis roulant : les chevrons avancent dans son sens de marche.
+  function belt(s, hint, t) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy); g.save(); g.translate(s.x1, s.y1); g.rotate(Math.atan2(dy, dx));
+    if (hint && !still.matches) { const p = t * .8 % 1; g.beginPath(); g.roundRect(-13 - p * 14, -13 - p * 14, L + 26 + p * 28, 26 + p * 28, 13 + p * 14); path(null, `rgba(255,255,255,${1 - p})`, 3); }
+    g.beginPath(); g.roundRect(-11, -6, L + 22, 22, 11); path(sh(.42)); g.beginPath(); g.roundRect(-11, -11, L + 22, 22, 11); path('#33292a', '#15100f', 2.2); g.save(); g.clip();
+    const o = ((s.roll % 24) + 24) % 24; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let x = -24 + o; x < L + 24; x += 24) { g.beginPath(); g.moveTo(x - s.dir * 4, -5); g.lineTo(x + s.dir * 3, 0); g.lineTo(x - s.dir * 4, 5); path(null, '#ffd42e', 3.6); } g.restore();
+    for (const x of [0, L]) { disc(x, 0, 7, C.steelDark, '#15100f', 2); g.save(); g.translate(x, 0); g.rotate(s.roll / 9); g.beginPath(); g.moveTo(-5, 0); g.lineTo(5, 0); g.moveTo(0, -5); g.lineTo(0, 5); path(null, C.white, 2); g.restore(); }
+    g.restore();
+  }
+
+  // Planche fantôme : pleine quand elle porte, en pointillés sinon ; elle tremble avant de disparaître et sa jauge se vide.
+  function ghost(s, t) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy), solid = !s.off, left = s.k < Plouf.SOLID ? 1 - s.k / Plouf.SOLID : (s.k - Plouf.SOLID) / (1 - Plouf.SOLID);
+    g.save(); g.translate(s.x1, s.y1 + (solid && left < .25 && !still.matches ? Math.sin(t * 60) * 1.5 : 0)); g.rotate(Math.atan2(dy, dx)); g.lineCap = 'round'; g.lineJoin = 'round';
+    if (solid) {
+      g.beginPath(); g.roundRect(-6, 0, L + 12, 14, 5); path(sh(.45)); g.beginPath(); g.moveTo(-5, -6); g.lineTo(L + 5, -6); g.lineTo(L + 5, 5); const n = Math.round(L / 14); for (let i = n; i > 0; i--) { const w = (L + 10) / n; g.quadraticCurveTo(-5 + (i - .5) * w, 5 + (i % 2 ? 13 : 9), -5 + (i - 1) * w, 5); } g.closePath(); path('#dff7e6', '#2c0f2c', 2);
+      g.beginPath(); g.moveTo(-1, -2.500); g.lineTo(L + 1, -2.500); path(null, '#fff', 2.500);
+    } else { g.setLineDash([5, 8]); g.beginPath(); g.roundRect(-5, -6, L + 10, 12, 5); path('rgba(223,247,230,.1)', 'rgba(223,247,230,.75)', 2.2); g.setLineDash([]); }
+    g.globalAlpha = solid ? 1 : .6; for (const q of [-1, 1]) oval(L / 2 + q * 6, 2, 2.2, 3, solid ? '#2c0f2c' : '#dff7e6'); g.globalAlpha = 1;
+    g.beginPath(); g.moveTo(0, -12); g.lineTo(L, -12); path(null, sh(.45), 5); if (left > .02) { g.beginPath(); g.moveTo(0, -12); g.lineTo(L * left, -12); path(null, solid ? '#7fe0a4' : 'rgba(255,255,255,.75)', 3); }
+    g.restore();
+  }
+
   function burst(x, y, n, cols, sp = 160, up = 0, size = 4) {
     if (still.matches) n = Math.ceil(n / 5);
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.3 + Math.random() * .7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, r: size * (.5 + Math.random() * .8), c: cols[i % cols.length], life: 1 }); }
@@ -407,7 +528,7 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
       g.translate(ox, oy); g.scale(S, S);
       const h = sim.hero, won = sim.state === 'won', c = sim.cup;
       const awake = sim.ropes.every(r => r.cut);
-      sim.winds.forEach(w => wind(w, sim.t)); sim.hands.forEach(dial);
+      sim.winds.forEach(w => wind(w, sim.t)); sim.hands.forEach(dial); sim.geysers.forEach(q => geyser(q, t));
       sim.kettles.forEach(k => kettle(k, t, opt.kettleHint && !k.on));
       sim.ropes.forEach(knob);
       cupBack(c);
@@ -415,11 +536,12 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         const p = (t * .35 + i / 3) % 1; g.beginPath(); const x = c.x - 14 + i * 14; g.moveTo(x, c.y - 8 - p * 26);
         g.quadraticCurveTo(x + 8, c.y - 18 - p * 26, x, c.y - 26 - p * 26); g.lineCap = 'round'; path(null, `rgba(255,255,255,${.5 * Math.sin(p * Math.PI)})`, 4);
       }
-      sim.segs.forEach(s => s.type === 'sugar' ? sugar(s, t) : s.type === 'spoon' ? spoon(s, t) : ice(s));
-      sim.moons.forEach(m => moon(m, t)); sim.bugs.forEach(b => bug(b, t)); sim.chilis.forEach((p, i) => chili(p, t, i));
+      sim.segs.forEach(s => s.type === 'sugar' ? sugar(s, t) : s.type === 'spoon' ? spoon(s, t) : s.type === 'belt' ? belt(s, opt.kettleHint && s.dir === s.s[4], t) : s.type === 'ghost' ? ghost(s, t) : ice(s));
+      sim.moons.forEach(m => moon(m, t)); sim.bugs.forEach(b => bug(b, t)); sim.chilis.forEach((p, i) => chili(p, t, i)); sim.flasks.forEach((f, i) => flask(f, t, i));
       sim.clouds.forEach(q => cloud(q)); sim.caramels.forEach(q => caramel(q, t));
       sim.hats.forEach((p, i) => { hat(p.x1, p.y1, i, p, t, awake); hat(p.x2, p.y2, i, p, t, awake); });
       sim.hands.forEach(hand); sim.candles.forEach((q, i) => candle(q, t, i));
+      sim.balloons.forEach((b, i) => b.held || balloon(b, i, t)); // sous les citrons, qui restent visibles
       sim.lemons.forEach((l, i) => l.got || lemon(l, t, i));
       if (won) {
         // Théodule barbote : tête hors de l'eau, tranquille.
@@ -429,6 +551,8 @@ var Plouf = globalThis.Plouf = globalThis.Plouf || {};
         cupFront(c);
         for (const s of sim.strands) thread(s.pts, Math.min(1, s.life * 1.6));
         for (const r of sim.ropes) if (!r.cut) thread(r.pts, 1, !r.ice ? 0 : r.frozen ? 1 : Math.max(.12, (sim.t - r.crack) / Plouf.FREEZE * .8));
+        sim.balloons.forEach((b, i) => b.held && balloon(b, i, t, sim.attach()));
+        if (h.flip > 0 && sim.state === 'play') { disc(h.x, h.y, 30, 'rgba(190,255,90,.28)', 'rgba(225,255,170,.8)', 2.500); burst(h.x + Math.random() * 30 - 15, h.y, 1, ['#d7ff8c', '#a4ee3c'], 25, 60, 3.500); }
         if (h.boost > 0 && sim.state === 'play') burst(h.x, h.y + 16, 1, ['#ff8a1f', '#ffe680', '#f03a2e'].sort(() => Math.random() - .5), 60, -120, 6);
         const free = sim.ropes.every(r => r.cut), dist = Math.hypot(h.x - c.x, h.y - c.y);
         if (sim.state !== 'burnt' || opt.since < .25) hero(h, sim.state !== 'play' ? 'sad' : free && dist < 170 ? 'happy' : free || Math.hypot(h.vx, h.vy) > 420 ? 'scared' : 'calm', t);
